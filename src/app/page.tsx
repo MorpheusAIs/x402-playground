@@ -49,8 +49,16 @@ const models = [
     value: "gemini-2.0-flash",
   },
   {
-    name: "Llama by Morpheus",
-    value: "llama-3.3-70b:web",
+    name: "Qwen3:Web by Morpheus",
+    value: "qwen3-235b:web",
+  },
+  {
+    name: "Qwen3 Base by Morpheus",
+    value: "qwen3-235b",
+  },
+  {
+    name: "Llama 3.3 by Morpheus",
+    value: "llama-3.3-70b",
   },
 ];
 const suggestions = {
@@ -64,7 +72,7 @@ const suggestions = {
 
 const ChatBotDemo = () => {
   const [input, setInput] = useState("");
-  const [model, setModel] = useState<string>(models[0].value);
+  const [model, setModel] = useState<string>("qwen3-235b:web");
   const { messages, sendMessage, status } = useChat({
     onError: (error) => console.error(error),
   });
