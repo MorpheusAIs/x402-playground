@@ -1,8 +1,16 @@
 "use client"
 
-import { MessageSquarePlus, History, type LucideIcon } from "lucide-react"
-
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
+import {
+  MessageSquarePlus,
+  History,
+  ChevronDown,
+  ChevronRight,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useConversationHistory } from "@/hooks/use-conversation-history"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -10,26 +18,51 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { deleteConversation } from "@/lib/conversation-history"
+
+interface NavMainProps {
+  onNewConversation?: () => void
+  onSelectConversation?: (conversationId: string) => void
+  currentConversationId?: string | null
+}
 
 export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon?: LucideIcon
-  }[]
-}) {
+  onNewConversation,
+  onSelectConversation,
+  currentConversationId,
+}: NavMainProps) {
+  const { conversations, refreshConversations } = useConversationHistory()
+  const [isHistoryExpanded, setIsHistoryExpanded] = useState(false)
+
   const handleNewConversation = () => {
-    // Clear chat state and start new conversation
-    // This would typically clear local storage, reset context, etc.
-    console.log("Starting new conversation...")
-    // You might want to emit an event or call a function to clear chat state
+    onNewConversation?.()
   }
+
+  const handleDeleteConversation = (
+    e: React.MouseEvent,
+    conversationId: string
+  ) => {
+    e.stopPropagation()
+    deleteConversation(conversationId)
+    refreshConversations()
+    
+    // If we deleted the current conversation, trigger new conversation
+    if (currentConversationId === conversationId) {
+      onNewConversation?.()
+    }
+  }
+
+  const handleSelectConversation = (conversationId: string) => {
+    onSelectConversation?.(conversationId)
+  }
+
+  const hasHistory = conversations.length > 0
 
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
+        {/* New Conversation Button */}
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-2">
             <SidebarMenuButton
@@ -42,16 +75,61 @@ export function NavMain({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+
+        {/* History Section */}
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title} disabled>
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={hasHistory ? "Toggle History" : "No history yet"}
+              onClick={() => hasHistory && setIsHistoryExpanded(!isHistoryExpanded)}
+              disabled={!hasHistory}
+              className="cursor-pointer"
+            >
+              <History />
+              <span>History</span>
+              {hasHistory && (
+                isHistoryExpanded ? (
+                  <ChevronDown className="ml-auto h-4 w-4" />
+                ) : (
+                  <ChevronRight className="ml-auto h-4 w-4" />
+                )
+              )}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
+
+        {/* Expandable History List */}
+        {isHistoryExpanded && hasHistory && (
+          <div className="pl-2">
+            <ScrollArea className="h-[200px] pr-2">
+              <div className="flex flex-col gap-1">
+                {conversations.map((conversation) => (
+                  <div
+                    key={conversation.id}
+                    className={cn(
+                      "group flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors min-w-0",
+                      currentConversationId === conversation.id &&
+                        "bg-accent text-accent-foreground"
+                    )}
+                    onClick={() => handleSelectConversation(conversation.id)}
+                  >
+                    <span className="flex-1 truncate text-xs min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                      {conversation.title}
+                    </span>
+                    <button
+                      onClick={(e) => handleDeleteConversation(e, conversation.id)}
+                      className="flex-shrink-0 opacity-30 group-hover:opacity-100 hover:text-destructive transition-all duration-200 p-1 rounded hover:bg-destructive/10 text-muted-foreground ml-auto"
+                      title="Delete conversation"
+                      aria-label="Delete conversation"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </div>
+        )}
       </SidebarGroupContent>
     </SidebarGroup>
   )
