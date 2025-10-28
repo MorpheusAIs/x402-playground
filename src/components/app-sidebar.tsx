@@ -28,13 +28,6 @@ const data = {
     email: "user@example.com",
     avatar: "/avatars/user.jpg",
   },
-  navMain: [
-    {
-      title: "History",
-      url: "#",
-      icon: History,
-    },
-  ],
   tools: [
     {
       name: "Paid Tools Playground",
@@ -50,7 +43,18 @@ const data = {
   ],
 }
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+  onNewConversation?: () => void
+  onSelectConversation?: (conversationId: string) => void
+  currentConversationId?: string | null
+}
+
+export function AppSidebar({
+  onNewConversation,
+  onSelectConversation,
+  currentConversationId,
+  ...props
+}: AppSidebarProps) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -69,9 +73,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavTools items={data.tools} />
+      <SidebarContent className="flex flex-col">
+        <NavMain
+          onNewConversation={onNewConversation}
+          onSelectConversation={onSelectConversation}
+          currentConversationId={currentConversationId}
+        />
+        <div className="mt-auto">
+          <NavTools items={data.tools} />
+        </div>
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
