@@ -21,6 +21,18 @@ const STORAGE_KEY = "x402-conversation-history";
 const MAX_CONVERSATIONS = 50;
 
 /**
+ * Custom event to notify components about conversation changes
+ * This works within the same window/tab (unlike the storage event)
+ */
+export const CONVERSATIONS_CHANGED_EVENT = "x402-conversations-changed";
+
+function notifyConversationsChanged() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(CONVERSATIONS_CHANGED_EVENT));
+  }
+}
+
+/**
  * Generate a unique ID for conversations
  */
 function generateId(): string {
@@ -92,6 +104,7 @@ export function saveConversation(messages: ConversationMessage[]): string {
     }
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    notifyConversationsChanged();
     return id;
   } catch (error) {
     console.error("Error saving conversation:", error);
@@ -115,6 +128,7 @@ export function updateConversation(id: string, messages: ConversationMessage[]):
       conversations[index].updatedAt = Date.now();
       
       localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+      notifyConversationsChanged();
     }
   } catch (error) {
     console.error("Error updating conversation:", error);
@@ -131,6 +145,7 @@ export function deleteConversation(id: string): void {
     const conversations = getConversations();
     const filtered = conversations.filter((c) => c.id !== id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    notifyConversationsChanged();
   } catch (error) {
     console.error("Error deleting conversation:", error);
   }
@@ -144,6 +159,7 @@ export function clearAllConversations(): void {
   
   try {
     localStorage.removeItem(STORAGE_KEY);
+    notifyConversationsChanged();
   } catch (error) {
     console.error("Error clearing conversations:", error);
   }

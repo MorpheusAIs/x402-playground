@@ -32,7 +32,7 @@ export function NavMain({
   onSelectConversation,
   currentConversationId,
 }: NavMainProps) {
-  const { conversations, refreshConversations } = useConversationHistory()
+  const { conversations } = useConversationHistory()
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false)
 
   const handleNewConversation = () => {
@@ -45,7 +45,7 @@ export function NavMain({
   ) => {
     e.stopPropagation()
     deleteConversation(conversationId)
-    refreshConversations()
+    // No need to manually refresh - the custom event listener handles it
     
     // If we deleted the current conversation, trigger new conversation
     if (currentConversationId === conversationId) {

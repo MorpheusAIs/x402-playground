@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import {
   getConversations,
+  CONVERSATIONS_CHANGED_EVENT,
   type Conversation,
 } from "@/lib/conversation-history";
 
@@ -29,8 +30,18 @@ export function useConversationHistory() {
       }
     };
 
+    // Listen for custom events from same window/tab
+    const handleConversationsChanged = () => {
+      refreshConversations();
+    };
+
     window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener(CONVERSATIONS_CHANGED_EVENT, handleConversationsChanged);
+    
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(CONVERSATIONS_CHANGED_EVENT, handleConversationsChanged);
+    };
   }, []);
 
   return {
