@@ -197,7 +197,22 @@ Choose one AI provider and set its API key:
 
 ## Testing Payments
 
-By default, the app uses the `base-sepolia` network, or "testnet". This is a testing network with fake money. The app is configured to automically request more funds from a faucet (source of testnet money) when your account is running low. You can also do this yourself in the [Coinbase CDP dashboard](https://portal.cdp.coinbase.com/products/faucet?token=USDC&network=base-sepolia).
+By default, the app uses the `base-sepolia` network, or "testnet". This is a testing network with fake money. The app is configured to automatically request more funds from a faucet (source of testnet money) when your account is running low. You can also do this yourself in the [Coinbase CDP dashboard](https://portal.cdp.coinbase.com/products/faucet?token=USDC&network=base-sepolia).
+
+### Troubleshooting Payment Issues
+
+If you encounter payment errors (e.g., "Failed to verify payment: Forbidden"), this typically means your purchaser account has insufficient USDC balance. This can happen when:
+
+- **Faucet limits are reached**: The CDP faucet has daily/hourly limits
+- **First-time setup**: New accounts start with zero balance
+- **Insufficient funds**: Previous transactions depleted the account
+
+**Solutions:**
+- Fund your purchaser account using external faucets (e.g., [Circle Faucet](https://faucet.circle.com/))
+- Create a new CDP account if faucet limits are exhausted
+- Check your account balance on [BaseScan](https://sepolia.basescan.org/)
+
+For detailed troubleshooting steps, see [PAYMENT_TROUBLESHOOTING.md](./PAYMENT_TROUBLESHOOTING.md).
 
 ## Going to Production
 
