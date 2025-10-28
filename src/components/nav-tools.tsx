@@ -84,7 +84,7 @@ export function NavTools({
         >
           <SidebarMenuItem>
             <CollapsibleTrigger asChild>
-              <SidebarMenuButton>
+              <SidebarMenuButton className="cursor-pointer">
                 <BookOpen />
                 <span>Reference docs</span>
                 <ChevronDown className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:-rotate-180" />
