@@ -20,7 +20,7 @@ import {
   PromptInputToolbar,
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useChat } from "@ai-sdk/react";
 import { Response } from "@/components/ai-elements/response";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
@@ -38,6 +38,8 @@ import {
   ToolInput,
   ToolOutput,
 } from "@/components/ai-elements/tool";
+import { useConversation } from "@/contexts/conversation-context";
+import type { ConversationMessage } from "@/lib/conversation-history";
 
 const models = [
   {
@@ -65,9 +67,57 @@ const suggestions = {
 const ChatBotDemo = () => {
   const [input, setInput] = useState("");
   const [model, setModel] = useState<string>(models[0].value);
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, setMessages } = useChat({
     onError: (error) => console.error(error),
   });
+  const { saveCurrentConversation, startNewConversation } = useConversation();
+
+  // Save conversation whenever messages change
+  useEffect(() => {
+    if (messages.length > 0 && status !== "streaming") {
+      saveCurrentConversation(messages);
+    }
+  }, [messages, status, saveCurrentConversation]);
+
+  // Listen for sidebar events
+  useEffect(() => {
+    const handleNewConversation = () => {
+      setMessages([]);
+      setInput("");
+      startNewConversation();
+    };
+
+    const handleLoadConversation = (
+      event: CustomEvent<{
+        conversationId: string;
+        messages: ConversationMessage[];
+      }>
+    ) => {
+      const { messages: conversationMessages } = event.detail;
+      // Convert conversation messages back to AI SDK format
+      const aiMessages = conversationMessages.map((msg) => ({
+        id: `${msg.timestamp}`,
+        role: msg.role,
+        parts: [{ type: "text" as const, text: msg.content }],
+      }));
+      setMessages(aiMessages as any);
+      setInput("");
+    };
+
+    window.addEventListener("newConversation", handleNewConversation);
+    window.addEventListener(
+      "loadConversation",
+      handleLoadConversation as EventListener
+    );
+
+    return () => {
+      window.removeEventListener("newConversation", handleNewConversation);
+      window.removeEventListener(
+        "loadConversation",
+        handleLoadConversation as EventListener
+      );
+    };
+  }, [setMessages, startNewConversation]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
