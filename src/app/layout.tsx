@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/sidebar"
 import { Suspense } from "react"
 import { AIDevtools } from "@ai-sdk-tools/devtools"
+import { ConversationProvider } from "@/contexts/conversation-context"
+import { ClientSidebar } from "@/components/client-sidebar"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,17 +40,19 @@ export default function RootLayout({
         className={`font-sans ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Suspense fallback={null}>
-          <SidebarProvider
-            style={
-              {
-                "--sidebar-width": "calc(var(--spacing) * 72)",
-                "--header-height": "calc(var(--spacing) * 12)",
-              } as React.CSSProperties
-            }
-          >
-            <AppSidebar variant="inset" />
-            <SidebarInset>{children}</SidebarInset>
-          </SidebarProvider>
+          <ConversationProvider>
+            <SidebarProvider
+              style={
+                {
+                  "--sidebar-width": "calc(var(--spacing) * 72)",
+                  "--header-height": "calc(var(--spacing) * 12)",
+                } as React.CSSProperties
+              }
+            >
+              <ClientSidebar />
+              <SidebarInset>{children}</SidebarInset>
+            </SidebarProvider>
+          </ConversationProvider>
         </Suspense>
         {process.env.NODE_ENV === 'development' && <AIDevtools />}
         <Analytics />
