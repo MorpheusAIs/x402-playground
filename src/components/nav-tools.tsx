@@ -5,8 +5,10 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  Settings,
   type LucideIcon,
 } from "lucide-react"
+import Link from "next/link"
 
 import {
   SidebarGroup,
@@ -66,7 +68,19 @@ export function NavTools({
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Tools</SidebarGroupLabel>
+      <SidebarMenu>
+        {/* Settings Link */}
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild className="cursor-pointer">
+            <Link href="/settings">
+              <Settings />
+              <span>Settings</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+      
+      <SidebarGroupLabel className="text-xs font-semibold mt-4">Tools</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.name}>

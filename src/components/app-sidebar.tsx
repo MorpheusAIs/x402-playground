@@ -2,9 +2,7 @@
 
 import * as React from "react"
 import {
-  Database,
   Wrench,
-  History,
   ExternalLink,
 } from "lucide-react"
 import Link from "next/link"
@@ -35,7 +33,7 @@ const data = {
       icon: Wrench,
     },
     {
-      name: "MCP Servers",
+      name: "Morpheus MCP Registry",
       url: "https://morpheus-registry.vercel.app/",
       icon: ExternalLink,
       external: true,
@@ -45,13 +43,11 @@ const data = {
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   onNewConversation?: () => void
-  onSelectConversation?: (conversationId: string) => void
   currentConversationId?: string | null
 }
 
 export function AppSidebar({
   onNewConversation,
-  onSelectConversation,
   currentConversationId,
   ...props
 }: AppSidebarProps) {
@@ -76,7 +72,6 @@ export function AppSidebar({
       <SidebarContent className="flex flex-col">
         <NavMain
           onNewConversation={onNewConversation}
-          onSelectConversation={onSelectConversation}
           currentConversationId={currentConversationId}
         />
         <div className="mt-auto">

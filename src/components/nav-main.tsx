@@ -7,8 +7,8 @@ import {
   ChevronDown,
   ChevronRight,
   Trash2,
-  type LucideIcon,
 } from "lucide-react"
+import { useRouter, usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useConversationHistory } from "@/hooks/use-conversation-history"
 import {
@@ -23,20 +23,29 @@ import { deleteConversation } from "@/lib/conversation-history"
 
 interface NavMainProps {
   onNewConversation?: () => void
-  onSelectConversation?: (conversationId: string) => void
   currentConversationId?: string | null
 }
 
 export function NavMain({
   onNewConversation,
-  onSelectConversation,
   currentConversationId,
 }: NavMainProps) {
   const { conversations } = useConversationHistory()
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false)
+  const router = useRouter()
+  const pathname = usePathname()
 
   const handleNewConversation = () => {
-    onNewConversation?.()
+    // Navigate to home page for new conversation
+    router.push("/")
+    // Dispatch event for the home page to handle
+    if (pathname === "/") {
+      onNewConversation?.()
+    } else {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("newConversation"))
+      }, 100)
+    }
   }
 
   const handleDeleteConversation = (
@@ -45,16 +54,16 @@ export function NavMain({
   ) => {
     e.stopPropagation()
     deleteConversation(conversationId)
-    // No need to manually refresh - the custom event listener handles it
     
-    // If we deleted the current conversation, trigger new conversation
-    if (currentConversationId === conversationId) {
-      onNewConversation?.()
+    // If we deleted the current conversation, navigate to home
+    if (currentConversationId === conversationId || pathname.includes(conversationId)) {
+      router.push("/")
     }
   }
 
   const handleSelectConversation = (conversationId: string) => {
-    onSelectConversation?.(conversationId)
+    // Navigate to the conversation's dynamic URL
+    router.push(`/conversation/${conversationId}`)
   }
 
   const hasHistory = conversations.length > 0
@@ -101,7 +110,7 @@ export function NavMain({
         {/* Expandable History List */}
         {isHistoryExpanded && hasHistory && (
           <div className="pl-2">
-            <ScrollArea className="h-[200px] pr-2">
+            <ScrollArea className="h-[300px]">
               <div className="flex flex-col gap-1">
                 {conversations.map((conversation) => (
                   <div
