@@ -267,14 +267,107 @@ If you're still having issues:
 4. Try running the job without payment enabled first
 5. Check the x402 documentation: https://docs.x402.org
 
-## Summary of Your Current Issue
+## Debugging from Logs
 
-From your logs:
-- ✅ Wallet client initialized successfully
-- ✅ Payment authorization created
-- ✅ X-PAYMENT header sent
-- ❌ Middleware verification failed with "Forbidden"
-- ⚠️  Cause: Faucet limit reached, account likely has insufficient USDC
+When payment verification fails, you'll see a specific sequence in your terminal logs:
 
-**Action Required**: Fund your purchaser account (`0x0D25ebF6C6f87a515d34c04f13692f06C3026B7D`) with testnet USDC using the Circle faucet.
+### Successful Payment Flow (What You Want to See)
+```
+✅ Purchaser account address: 0x...
+✅ Requested testnet ETH for purchaser account
+✅ Requested testnet USDC for purchaser account
+✅ Wallet client initialized successfully
+✅ Request: GET /blog
+✅ Response: GET /blog 200 OK
+```
+
+### Failed Payment Flow (Forbidden Error)
+```
+⚠️  Purchaser account address: 0x...
+⚠️  ETH faucet limit reached - account may already have funds
+⚠️  USDC faucet limit reached - account may already have funds
+⚠️  IMPORTANT: Faucet limits reached!
+✅ Wallet client initialized successfully
+❌ Request: GET /blog
+❌ Response: GET /blog 402 Payment Required
+❌ Response Body: { x402Version: 1, error: 'X-PAYMENT header is required', ... }
+❌ Request: GET /blog (with X-PAYMENT header)
+❌ [Error: Failed to verify payment: Forbidden]
+❌ Response: GET /blog 500 Internal Server Error
+```
+
+### What Each Error Means
+
+**Line: `faucet_limit_exceeded`**
+- **Meaning**: You've hit the CDP faucet daily limit
+- **Impact**: Cannot auto-fund account from CDP faucet
+- **Action**: Use external faucets or create new CDP account
+
+**Line: `X-PAYMENT header is required`**
+- **Meaning**: First request to paywalled endpoint (expected)
+- **Impact**: Triggers payment flow
+- **Action**: None needed, this is normal
+
+**Line: `Failed to verify payment: Forbidden`**
+- **Meaning**: Payment authorization exists but cannot be verified
+- **Impact**: Transaction fails, no content returned
+- **Action**: Fund your purchaser account immediately
+
+**Line: `500 Internal Server Error`**
+- **Meaning**: Middleware couldn't process the payment
+- **Impact**: Request fails after payment attempt
+- **Action**: Check account balance and retry
+
+## Summary of Common Scenarios
+
+### Scenario 1: Brand New Setup
+**Logs show:**
+```
+✅ Requested testnet ETH for purchaser account
+✅ Requested testnet USDC for purchaser account
+```
+**Status**: ✅ You're good! Funds should arrive in 1-2 minutes.
+
+### Scenario 2: Faucet Limits Reached
+**Logs show:**
+```
+⚠️  USDC faucet limit reached - account may already have funds
+⚠️  IMPORTANT: Faucet limits reached!
+```
+**Status**: ⚠️ Check your balance on BaseScan. If zero, use external faucets.
+
+### Scenario 3: Account Has Funds But Still Failing
+**Logs show:**
+```
+✅ Wallet client initialized successfully
+❌ Failed to verify payment: Forbidden
+```
+**Possible causes:**
+- Insufficient ETH for gas (need at least 0.001 ETH)
+- USDC balance too low (check on BaseScan)
+- Network congestion (rare, retry after a minute)
+
+### Scenario 4: Network/Timing Issues
+**Logs show:**
+```
+❌ Error: An error occurred: Internal Server Error
+```
+**Action**: Wait 30 seconds and retry. If persists, restart dev server.
+
+## Quick Decision Tree
+
+```
+Got "Failed to verify payment: Forbidden"?
+│
+├─ See "faucet_limit_exceeded" in logs?
+│  ├─ YES → Use external faucet (Circle recommended)
+│  └─ NO → Check if funds are pending
+│
+├─ Funds visible on BaseScan?
+│  ├─ YES → Check ETH balance (need 0.001+ ETH)
+│  └─ NO → Wait 2 minutes, then use faucet
+│
+└─ Still not working?
+   └─ Create new CDP account or change account name
+```
 
