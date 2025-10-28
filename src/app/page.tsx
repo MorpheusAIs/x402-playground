@@ -40,21 +40,7 @@ import {
 } from "@/components/ai-elements/tool";
 import { useConversation } from "@/contexts/conversation-context";
 import type { ConversationMessage } from "@/lib/conversation-history";
-
-const models = [
-  {
-    name: "GPT-5 nano",
-    value: "gpt-5-nano",
-  },
-  {
-    name: "Gemini 2.0 Flash",
-    value: "gemini-2.0-flash",
-  },
-  {
-    name: "Llama by Morpheus",
-    value: "llama-3.3-70b:web",
-  },
-];
+import { useSettings } from "@/hooks/use-settings";
 const suggestions = {
   "Use a paid tool": "Generate a random number between 1 and 10.",
   "What's my account balance?": "Check your account balance.",
@@ -66,11 +52,19 @@ const suggestions = {
 
 const ChatBotDemo = () => {
   const [input, setInput] = useState("");
-  const [model, setModel] = useState<string>(models[0].value);
+  const { availableModels } = useSettings();
+  const [model, setModel] = useState<string>(availableModels[0]?.value || "gpt-5-nano");
   const { messages, sendMessage, status, setMessages } = useChat({
     onError: (error) => console.error(error),
   });
-  const { saveCurrentConversation, startNewConversation } = useConversation();
+  const { saveCurrentConversation, startNewConversation, currentConversationId } = useConversation();
+
+  // Update model if availableModels change and current model is not available
+  useEffect(() => {
+    if (availableModels.length > 0 && !availableModels.find(m => m.value === model)) {
+      setModel(availableModels[0].value);
+    }
+  }, [availableModels, model]);
 
   // Save conversation whenever messages change
   useEffect(() => {
@@ -248,12 +242,12 @@ const ChatBotDemo = () => {
                     <PromptInputModelSelectValue />
                   </PromptInputModelSelectTrigger>
                   <PromptInputModelSelectContent>
-                    {models.map((model) => (
+                    {availableModels.map((modelOption) => (
                       <PromptInputModelSelectItem
-                        key={model.value}
-                        value={model.value}
+                        key={modelOption.value}
+                        value={modelOption.value}
                       >
-                        {model.name}
+                        {modelOption.name}
                       </PromptInputModelSelectItem>
                     ))}
                   </PromptInputModelSelectContent>
