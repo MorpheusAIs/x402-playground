@@ -58,7 +58,7 @@ export function NavUser({
                   {user.email}
                 </span>
               </div>
-              <Settings className="ml-auto size-4" />
+              {/* <Settings className="ml-auto size-4" /> */}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

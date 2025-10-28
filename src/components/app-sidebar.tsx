@@ -3,18 +3,13 @@
 import * as React from "react"
 import {
   Database,
-  Settings,
-  HelpCircle,
-  Search,
-  MessageSquarePlus,
+  Wrench,
   History,
   ExternalLink,
-  Github,
 } from "lucide-react"
 import Link from "next/link"
 
 import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
 import { NavTools } from "@/components/nav-tools"
 import { NavUser } from "@/components/nav-user"
 import {
@@ -40,34 +35,11 @@ const data = {
       icon: History,
     },
   ],
-  navSecondary: [
-    {
-      title: "GitHub",
-      url: "https://github.com/MorpheusAIs/x402-playground",
-      icon: Github,
-      external: true,
-    },
-    {
-      title: "Settings",
-      url: "#",
-      icon: Settings,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: HelpCircle,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: Search,
-    },
-  ],
   tools: [
     {
       name: "Paid Tools Playground",
       url: "/playground",
-      icon: Database,
+      icon: Wrench,
     },
     {
       name: "MCP Servers",
@@ -100,7 +72,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={data.navMain} />
         <NavTools items={data.tools} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
