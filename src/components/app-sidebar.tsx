@@ -61,8 +61,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/">
-                <Database className="!size-5" />
-                <span className="text-base font-semibold">Morpheus x402 Playground</span>
+                <img src="/logo-black.png" alt="Logo" className="!size-7" />
+                <span className="text-base font-semibold">x402 Playground</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
