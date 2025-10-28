@@ -45,3 +45,7 @@ next-env.d.ts
 # xmcp
 .xmcp
 xmcp-env.d.ts
+
+# ai-sdk-tools
+/ai-sdk-tools/
+/ai-sdk-tools/*
