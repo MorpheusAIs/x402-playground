@@ -51,25 +51,58 @@ export async function getOrCreatePurchaserAccount() {
     name: "purchaser-account",
   });
 
+  console.log(`Purchaser account address: ${purchaserAccountCache.address}`);
+
   // Request testnet funds if on testnet
   if (env.NETWORK === "base-sepolia") {
+    let ethRequested = false;
+    let usdcRequested = false;
+
+    // Try to request ETH
     try {
       await cdp.evm.requestFaucet({
         address: purchaserAccountCache.address,
         network: "base-sepolia",
         token: "eth",
       });
-      console.log("Requested testnet ETH for purchaser account");
+      console.log("✅ Requested testnet ETH for purchaser account");
+      ethRequested = true;
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      if (errorMsg.includes("faucet_limit_exceeded")) {
+        console.warn("⚠️  ETH faucet limit reached - account may already have funds");
+      } else {
+        console.warn("⚠️  Could not request testnet ETH:", errorMsg);
+      }
+    }
 
-      // Also request USDC for testnet
+    // Try to request USDC
+    try {
       await cdp.evm.requestFaucet({
         address: purchaserAccountCache.address,
         network: "base-sepolia",
         token: "usdc",
       });
-      console.log("Requested testnet USDC for purchaser account");
+      console.log("✅ Requested testnet USDC for purchaser account");
+      usdcRequested = true;
     } catch (error) {
-      console.warn("Could not request testnet funds:", error);
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      if (errorMsg.includes("faucet_limit_exceeded")) {
+        console.warn("⚠️  USDC faucet limit reached - account may already have funds");
+      } else {
+        console.warn("⚠️  Could not request testnet USDC:", errorMsg);
+      }
+    }
+
+    // If both faucets failed, provide helpful instructions
+    if (!ethRequested && !usdcRequested) {
+      console.warn("\n⚠️  IMPORTANT: Faucet limits reached!");
+      console.warn(`Please fund your purchaser account manually:`);
+      console.warn(`Address: ${purchaserAccountCache.address}`);
+      console.warn(`Network: Base Sepolia`);
+      console.warn(`USDC Token: 0x036CbD53842c5426634e7929541eC2318f3dCF7e`);
+      console.warn(`Faucet: https://faucet.circle.com/`);
+      console.warn("");
     }
   }
 
